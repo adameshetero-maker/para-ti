@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="version" content="0">
+<meta property="og:title" content="Para ti">
+<meta property="og:description" content="Alguien ha preparado esto para ti">
 <title>Para ti</title>
 <style>
 /* ---------- Letras (incluidas dentro del archivo) ---------- */
@@ -175,6 +179,26 @@ body:not(.editando) [data-t]:empty{display:none}
 #aviso{position:fixed;z-index:9;left:50%;bottom:84px;translate:-50% 20px;width:max-content;max-width:min(92vw,560px);padding:.7em 1.2em;border-radius:14px;background:var(--papel);color:var(--vino);font-size:1rem;line-height:1.4;text-align:center;box-shadow:0 12px 30px -10px rgba(40,0,30,.5);opacity:0;pointer-events:none;transition:.35s}
 #aviso.ver{opacity:1;translate:-50% 0}
 
+/* ---------- Ventanas ---------- */
+dialog{margin:auto;width:min(520px,calc(100vw - 28px));max-height:86vh;overflow:auto;border:0;border-radius:22px;padding:28px;background:var(--papel);color:var(--vino);font-size:1.05rem;line-height:1.5}
+dialog::backdrop{background:rgba(40,5,30,.62)}
+dialog h3{font:500 2.1rem/1.1 var(--titulo);margin-bottom:12px}
+dialog p+p,dialog ol{margin-top:10px}
+dialog ol{padding-left:1.3em}
+dialog li+li{margin-top:6px}
+dialog label{display:block;margin-top:16px}
+dialog label+p{margin-top:18px}
+dialog input{display:block;width:100%;margin-top:6px;padding:.6em .8em;border:1.5px solid #b56a86;border-radius:10px;background:#fff;color:inherit;font:inherit}
+dialog a{color:#a30f35}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.acciones button{padding:.55em 1.2em;border-radius:99px;border:1.5px solid var(--vino)}
+.acciones .fuerte{background:var(--vino);color:#fff}
+.enlace{word-break:break-all;user-select:all}
+#error{margin-top:12px;color:#a30f35}
+#error:empty{display:none}
+#lista{list-style:none;padding:0}
+#lista li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #eac3cf}
+
 /* ---------- Móvil ---------- */
 @media (max-width:820px){
   .dentro{padding:78px 24px 104px}
@@ -196,7 +220,9 @@ body:not(.editando) [data-t]:empty{display:none}
   .hueco{height:70px}
   #nudos{padding:0 10px}#nudos button{width:20px}
   #barra{font-size:.92rem;max-width:calc(100vw - 16px)}
-  #barra button{padding:.6em .7em}
+  #barra{flex-wrap:wrap;justify-content:center;border-radius:24px;width:max-content;gap:0}
+  #barra button{padding:.5em .6em}
+  .editando .dentro{padding-top:112px}
 }
 @media (max-height:760px) and (min-width:821px){
   .dentro{padding:70px 44px 82px}
@@ -338,13 +364,50 @@ body:not(.editando) [data-t]:empty{display:none}
 </nav>
 
 <div id="barra" role="toolbar" aria-label="Editar">
-  <button id="duplicar">Duplicar</button>
-  <button id="eliminar">Quitar</button>
+  <button id="nuevo">Nuevo</button>
+  <button id="mios">Mis regalos</button>
+  <button id="duplicar" title="Duplicar esta diapositiva">Duplicar</button>
+  <button id="eliminar" title="Quitar esta diapositiva">Quitar</button>
   <button id="probar">Ver</button>
-  <button id="guardar" class="fuerte">Guardar regalo</button>
+  <button id="guardar" class="fuerte">Guardar</button>
 </div>
 <button id="volver">Seguir editando</button>
 <div id="aviso" role="status"></div>
+<dialog id="vClave"><form method="dialog">
+  <h3>Conecta tu GitHub</h3>
+  <p>Solo hace falta una vez en este navegador. La clave permite que esta página guarde tus regalos en tu GitHub.</p>
+  <ol>
+    <li><a id="crearClave" target="_blank" rel="noopener">Abre la página para crear la clave</a>.</li>
+    <li>En «Repository access» elige «Only select repositories» y marca <b id="nombreRepo"></b>.</li>
+    <li>Comprueba que «Contents» esté en «Read and write», crea la clave y cópiala.</li>
+  </ol>
+  <label>Pega aquí la clave<input id="clave" type="password" autocomplete="off" spellcheck="false"></label>
+  <p>Se queda guardada en este navegador. No la compartas ni la uses en un ordenador ajeno.</p>
+  <div class="acciones"><button class="fuerte" value="si">Conectar y seguir</button><button value="no">Cancelar</button></div>
+</form></dialog>
+<dialog id="vNombre"><form method="dialog">
+  <h3>Guardar regalo</h3>
+  <label>Nombre para el enlace<input id="nombre" maxlength="40" autocomplete="off"></label>
+  <p>Cualquiera que tenga el enlace podrá ver los textos y las fotos. También quedan visibles en tu repositorio público de GitHub.</p>
+  <div class="acciones"><button class="fuerte" value="si">Guardar y crear enlace</button><button value="no">Cancelar</button></div>
+</form></dialog>
+<dialog id="vEnlace">
+  <h3 id="estado"></h3>
+  <p id="detalle" role="status"></p>
+  <p><a id="enlace" class="enlace" target="_blank" rel="noopener"></a></p>
+  <p id="error"></p>
+  <div class="acciones"><button id="copiar" class="fuerte">Copiar enlace</button><button id="reintentar">Volver a intentarlo</button><button id="descargar">Descargar copia</button><button data-cerrar>Cerrar</button></div>
+</dialog>
+<dialog id="vMios">
+  <h3>Mis regalos</h3>
+  <ul id="lista"></ul>
+  <div class="acciones"><button data-cerrar>Cerrar</button></div>
+</dialog>
+<dialog id="vNuevo"><form method="dialog">
+  <h3>Empezar uno nuevo</h3>
+  <p>Se vaciará el borrador de esta página. Los regalos que ya hayas guardado conservan su enlace.</p>
+  <div class="acciones"><button class="fuerte" value="si">Empezar de cero</button><button value="no">Cancelar</button></div>
+</form></dialog>
 <input id="archivo" type="file" accept="image/*" multiple hidden>
 
 <script>
@@ -750,11 +813,11 @@ function cuadro(ahora) {
 $('#antes').onclick = () => ir(actual - 1);
 $('#despues').onclick = () => ir(actual + 1);
 addEventListener('keydown', e => {
-  if (e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.isContentEditable || e.target.tagName === 'INPUT' || $('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   const boton = e.target.closest && e.target.closest('button,.foto');
   if (['ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !boton)) { e.preventDefault(); ir(actual + 1); }
   else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(actual - 1); }
-  else if (e.key.toLowerCase() === 'e') modo(!editando());
+  else if (e.key.toLowerCase() === 'e' && puedeEditar()) modo(!editando());
   else if (boton && boton.classList.contains('foto') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tocarFoto(boton); }
 });
 let toque = null;
@@ -858,25 +921,130 @@ $('#eliminar').onclick = () => {
 $('#probar').onclick = () => { modo(false); };
 $('#volver').onclick = () => modo(true);
 
-$('#guardar').onclick = () => {
+/* ===== Guardar, publicar y borrador ===== */
+const local = { lee(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, pon(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+const gh = /^([\w-]+)\.github\.io$/.exec(location.hostname), DUENO = gh && gh[1], REPO = gh && location.pathname.split('/')[1];
+const RAIZ = gh && `${location.origin}/${REPO}/`, API = gh && `https://api.github.com/repos/${DUENO}/${REPO}/contents/`;
+const K = { clave: 'regalo-clave', slug: 'regalo-enlace' };
+const esRegalo = document.body.dataset.regalo || '';
+let slug = esRegalo || (gh && local.lee(K.slug)) || '', guardando = false;
+const puedeEditar = () => !esRegalo || !gh || !!local.lee(K.clave);
+
+function limpiar(raiz) {
+  $$('.diapo', raiz).forEach(d => { d.classList.remove('activa', 'asentada', 'saliendo'); d.removeAttribute('style'); d.removeAttribute('inert'); });
+  $$('[contenteditable]', raiz).forEach(e => { e.removeAttribute('contenteditable'); e.removeAttribute('spellcheck'); });
+  $$('.foto', raiz).forEach(f => ['tabindex', 'role', 'aria-label'].forEach(a => f.removeAttribute(a)));
+  return raiz;
+}
+const tituloActual = () => ((($('h1[data-t]') || {}).innerText || '').replace(/\s+/g, ' ').trim() || 'Para ti').slice(0, 80);
+function construir(nombre, version) {
   if (paso) terminar();
-  const c = document.documentElement.cloneNode(true), b = $('body', c);
-  c.removeAttribute('style'); b.className = '';
-  for (const s of ['#cielos', '#nudos', '#aviso']) $(s, c).replaceChildren();
-  $('#aviso', c).className = '';
-  $$('.diapo', c).forEach(d => { d.classList.remove('activa', 'asentada', 'saliendo'); d.removeAttribute('style'); d.removeAttribute('inert'); });
-  $$('[contenteditable]', c).forEach(e => { e.removeAttribute('contenteditable'); e.removeAttribute('spellcheck'); });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + c.outerHTML], { type: 'text/html' }));
-  a.download = 'para-ti-regalo.html'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
-  cambios = false; avisar('Guardado como para-ti-regalo.html. Ese es el archivo para enviar. Si lo abres y pulsas la tecla E, puedes volver a editarlo.', 9000);
+  const c = limpiar(document.documentElement.cloneNode(true)), b = $('body', c), t = tituloActual();
+  c.removeAttribute('style'); b.className = ''; if (nombre) b.dataset.regalo = nombre;
+  for (const q of ['#cielos', '#nudos', '#aviso', '#lista', '#error', '#estado', '#detalle', '#enlace', '#nombreRepo']) $(q, c).replaceChildren();
+  $('#aviso', c).className = ''; $('#enlace', c).removeAttribute('href'); $('#crearClave', c).removeAttribute('href');
+  $$('dialog', c).forEach(d => d.removeAttribute('open'));
+  $('title', c).textContent = t; $('meta[property="og:title"]', c).content = t; $('meta[name=version]', c).content = version;
+  return new Blob(['<!DOCTYPE html>\n' + c.outerHTML], { type: 'text/html' });
+}
+function descargar() {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(construir('', '0')); a.download = 'para-ti-regalo.html'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
+const preguntar = id => new Promise(ok => { const d = $(id); d.returnValue = 'no'; d.onclose = () => ok(d.returnValue === 'si'); d.showModal(); });
+const enBase64 = b => new Promise((ok, mal) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = mal; f.readAsDataURL(b); });
+const espera = ms => new Promise(ok => setTimeout(ok, ms));
+const pedir = (ruta, op = {}) => fetch(API + ruta, { cache: 'no-store', ...op, headers: { Accept: 'application/vnd.github+json', ...(local.lee(K.clave) ? { Authorization: 'Bearer ' + local.lee(K.clave) } : {}) } });
+
+async function pedirClave() {
+  $('#crearClave').href = `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent('Regalos ' + REPO)}&description=${encodeURIComponent('Guardar regalos desde la web')}&target_name=${DUENO}&expires_in=365&contents=write`;
+  $('#nombreRepo').textContent = REPO; $('#clave').value = '';
+  const si = await preguntar('#vClave'), v = $('#clave').value.trim(); $('#clave').value = '';
+  if (!si) return false;
+  if (!v) { avisar('Falta pegar la clave para poder guardar.'); return false; }
+  local.pon(K.clave, v); return true;
+}
+async function guardar() {
+  if (!gh) { descargar(); cambios = false; return avisar('Guardado como para-ti-regalo.html. Ese es el archivo para enviar. Si lo abres y pulsas la tecla E, puedes volver a editarlo.', 9000); }
+  if (guardando) return;
+  if (!local.lee(K.clave) && !await pedirClave()) return;
+  let nombre = slug;
+  if (!nombre) {
+    $('#nombre').value = tituloActual();
+    if (!await preguntar('#vNombre')) return;
+    const base = $('#nombre').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'para-ti';
+    nombre = base + '-' + Array.from(crypto.getRandomValues(new Uint8Array(5)), n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
+  }
+  guardando = true;
+  const url = RAIZ + 'r/' + nombre + '/', v = $('#vEnlace'), ver = String(Date.now());
+  const pinta = (a, b, e = '') => { $('#estado').textContent = a; $('#detalle').textContent = b; $('#error').textContent = e; $('#reintentar').hidden = !e; $('#copiar').hidden = !!e; $('#enlace').hidden = !!e; };
+  $('#enlace').textContent = url; $('#enlace').href = url;
+  pinta('Guardando', 'Subiendo los textos y las fotos.'); if (!v.open) v.showModal();
+  try {
+    const cuerpo = { message: 'Guardar regalo ' + nombre, content: await enBase64(construir(nombre, ver)) };
+    const ya = await pedir('r/' + nombre); if (ya.ok) { const f = (await ya.json()).find(x => x.name === 'index.html'); if (f) cuerpo.sha = f.sha; }
+    const res = await pedir('r/' + nombre + '/index.html', { method: 'PUT', body: JSON.stringify(cuerpo) });
+    if (!res.ok) {
+      if (res.status === 401) local.pon(K.clave, null);
+      throw new Error({ 401: 'GitHub no reconoce la clave. Puede estar mal copiada o caducada. Vuelve a intentarlo y pega una nueva.', 403: 'La clave no tiene permiso para guardar. Revisa en GitHub que tenga «Contents» en «Read and write» para ' + REPO + '.', 404: 'La clave no llega a este repositorio. Revisa en GitHub que incluya ' + REPO + '.', 409: 'GitHub estaba guardando otra cosa a la vez. Espera unos segundos y vuelve a intentarlo.' }[res.status] || 'GitHub no ha aceptado el regalo (error ' + res.status + '). Vuelve a intentarlo en un momento.');
+    }
+    slug = nombre; if (!esRegalo) local.pon(K.slug, nombre); cambios = false; anotar(); guardando = false;
+    pinta('Este es tu enlace', 'Ya está guardado. GitHub tarda más o menos un minuto en activar el enlace.');
+    for (let i = 0; i < 60; i++) {
+      await espera(5000);
+      try { const p = await fetch(url + '?v=' + Date.now(), { cache: 'no-store' }); if (p.ok && (await p.text()).slice(0, 2000).includes(ver)) { if (!guardando && slug === nombre) pinta('Este es tu enlace', 'Ya funciona. Puedes enviarlo.'); return; } } catch (e) {}
+    }
+    if (!guardando && slug === nombre) pinta('Este es tu enlace', 'Está guardado, pero GitHub aún no lo ha activado. Prueba el enlace dentro de unos minutos.');
+  } catch (e) {
+    guardando = false;
+    pinta('No se ha guardado', 'Tu borrador sigue aquí.', e instanceof TypeError ? 'No hay conexión con GitHub. Comprueba internet y vuelve a intentarlo.' : e.message);
+  }
+}
+$('#guardar').onclick = guardar;
+$('#reintentar').onclick = async () => { $('#vEnlace').close(); if (local.lee(K.clave) && /clave/.test($('#error').textContent) && !await pedirClave()) return; guardar(); };
+$('#descargar').onclick = descargar;
+$('#copiar').onclick = async () => { try { await navigator.clipboard.writeText($('#enlace').href); $('#copiar').textContent = 'Copiado'; setTimeout(() => $('#copiar').textContent = 'Copiar enlace', 1800); } catch (e) { getSelection().selectAllChildren($('#enlace')); } };
+$$('[data-cerrar]').forEach(b => b.onclick = () => b.closest('dialog').close());
+$('#mios').onclick = async () => {
+  if (!gh) return avisar('Tus regalos aparecen aquí cuando usas la página desde su enlace público.');
+  const l = $('#lista'), fila = t => { const li = document.createElement('li'); li.textContent = t; l.replaceChildren(li); };
+  fila('Buscando tus regalos'); $('#vMios').showModal();
+  try {
+    const q = await pedir('r'); if (q.status === 404) return fila('Todavía no has guardado ninguno.'); if (!q.ok) throw 0;
+    const d = (await q.json()).filter(x => x.type === 'dir'); if (!d.length) return fila('Todavía no has guardado ninguno.');
+    l.replaceChildren(...d.map(x => { const li = document.createElement('li'); for (const [t, h] of [[x.name, ''], ['Editar', '#editar']]) { const a = document.createElement('a'); a.textContent = t; a.href = RAIZ + 'r/' + x.name + '/' + h; a.target = '_blank'; a.rel = 'noopener'; li.append(a); } return li; }));
+  } catch (e) { fila('No se ha podido cargar la lista. Vuelve a intentarlo en un momento.'); }
 };
-addEventListener('beforeunload', e => { if (cambios) { e.preventDefault(); e.returnValue = ''; } });
+$('#nuevo').onclick = async () => {
+  if (esRegalo && gh) { location.href = RAIZ; return; }
+  if (!await preguntar('#vNuevo')) return;
+  if (paso) terminar(); slug = ''; local.pon(K.slug, null); await bd('readwrite', t => t.delete(CAJON)); clearTimeout(pendiente);
+  pase.innerHTML = PLANTILLA; actual = 0; hiloAhora = []; cambios = false; montar(); preparar();
+};
+
+/* El borrador se guarda solo en este navegador */
+const CAJON = location.pathname; let pendiente, borradorOk = false;
+function bd(tipo, f) {
+  return new Promise(ok => { try {
+    const a = indexedDB.open('regalos', 1); a.onupgradeneeded = () => a.result.createObjectStore('b'); a.onerror = () => ok(null);
+    a.onsuccess = () => { try { const t = a.result.transaction('b', tipo), q = f(t.objectStore('b')); t.oncomplete = () => { a.result.close(); ok(tipo === 'readonly' ? q.result : true); }; t.onerror = t.onabort = () => { a.result.close(); ok(null); }; } catch (e) { ok(null); } };
+  } catch (e) { ok(null); } });
+}
+async function anotar() {
+  clearTimeout(pendiente); if (esRegalo) return;
+  const html = limpiar(pase.cloneNode(true)).innerHTML; borradorOk = !!await bd('readwrite', t => t.put(html, CAJON));
+}
+new MutationObserver(l => { if (!cambios || esRegalo || paso) return; borradorOk = false; clearTimeout(pendiente); pendiente = setTimeout(anotar, 700); }).observe(pase, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+addEventListener('beforeunload', e => { if (cambios && !borradorOk) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ===== Empezar ===== */
-if (location.hash === '#editar') document.body.classList.add('editando');
-montar(); preparar(); requestAnimationFrame(cuadro);
-if (editando()) setTimeout(() => avisar('Toca un texto para cambiarlo o un hueco para poner tu foto.', 6500), 900);
+const PLANTILLA = pase.innerHTML;
+(async () => {
+  if (location.hash === '#editar' && puedeEditar()) document.body.classList.add('editando');
+  if (editando() && !esRegalo) { const b = await bd('readonly', t => t.get(CAJON)); if (b) { pase.innerHTML = b; borradorOk = true; } }
+  montar(); preparar(); requestAnimationFrame(cuadro);
+  if (editando()) setTimeout(() => avisar('Toca un texto para cambiarlo o un hueco para poner tu foto.', 6500), 900);
+})();
 })();
 </script>
 </body>
